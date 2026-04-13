@@ -71,6 +71,8 @@ Page({
       reviewedToday = todayStats.reviewed
     }
 
+    console.log('loadData: todayStr=', todayStr, 'todayStats=', todayStats, 'learnedToday=', learnedToday)
+
     const streakDays = wx.getStorageSync('streakDays') || 0
     const totalLearned = wx.getStorageSync('totalLearned') || 0
     const progress = Math.round((totalLearned / 3427) * 100) || 0
@@ -196,7 +198,16 @@ Page({
       return
     }
 
-    const words = ieltsData.words.slice(0, this.data.planTodayNew).map(w => ({
+    // 计算还需要学习多少个新单词
+    const remainingNew = this.data.planTodayNew - this.data.learnedToday
+    if (remainingNew <= 0) {
+      wx.showToast({ title: '今日新词已完成', icon: 'none' })
+      return
+    }
+
+    // 获取剩余的新单词
+    const learnedCount = wx.getStorageSync('totalLearned') || 0
+    const words = ieltsData.words.slice(learnedCount, learnedCount + remainingNew).map(w => ({
       word: w.word,
       phonetic: w.phonetic || '',
       meaning: w.meaning || '',
@@ -276,7 +287,7 @@ Page({
     })
   },
 
-  // 太熟了 - 直接进入下一个，不加入复习队列
+  // 太熟了 - 认识这个单词，下次复习间隔加长
   onMarkTooEasy() {
     const { currentMode } = this.data
 
@@ -285,13 +296,19 @@ Page({
       this.finishCurrentUncertainWord()
     } else {
       // 正常学习模式
+      this.addToReviewQueue(this.data.currentWord, 'good')
       this.goToNextWord()
     }
   },
 
   // 完成当前不确定单词的复习
   finishCurrentUncertainWord() {
-    const { uncertainWords } = this.data
+    const { uncertainWords, currentWord } = this.data
+
+    // 将当前不确定单词加入复习队列（下次复习间隔保持当前等级）
+    if (currentWord && currentWord.word) {
+      this.addToReviewQueue(currentWord, 'good')
+    }
 
     if (uncertainWords.length > 0) {
       // 还有更多不确定单词
@@ -315,6 +332,40 @@ Page({
       isFavorited: isFavorited,
       uncertainWords: [...uncertainWords, { ...currentWord, originalIndex: currentIndex }]
     })
+  },
+
+  // 添加单词到复习队列
+  addToReviewQueue(word, status) {
+    if (!word || !word.word) return
+
+    const reviewQueue = wx.getStorageSync('reviewQueue') || []
+    const existingIndex = reviewQueue.findIndex(item => item.word === word.word)
+
+    // 计算下一个复习日期
+    const level = status === 'good' ? Math.min((word.level || 0) + 1, 5) : 0
+    const intervals = [1, 2, 4, 7, 14, 30]
+    const nextReviewDate = new Date()
+    nextReviewDate.setDate(nextReviewDate.getDate() + intervals[level])
+
+    const wordData = {
+      word: word.word,
+      phonetic: word.phonetic || '',
+      meaning: word.meaning || '',
+      example: word.example || '',
+      level: level,
+      nextReviewDate: nextReviewDate.toISOString().split('T')[0],
+      learnedDate: word.learnedDate || new Date().toISOString().split('T')[0]
+    }
+
+    if (existingIndex >= 0) {
+      // 更新已存在的单词
+      reviewQueue[existingIndex] = wordData
+    } else {
+      // 添加新单词
+      reviewQueue.push(wordData)
+    }
+
+    wx.setStorageSync('reviewQueue', reviewQueue)
   },
 
   // 继续复习不确定单词
@@ -444,6 +495,8 @@ Page({
     } else {
       reviewedToday += wordList.length
     }
+
+    console.log('finishLearning: learnedToday=', learnedToday, 'reviewedToday=', reviewedToday)
 
     this.setData({ learnedToday, reviewedToday, totalLearned })
     this.updateTodayStats(learnedToday, reviewedToday)
