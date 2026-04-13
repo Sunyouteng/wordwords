@@ -1,0 +1,70 @@
+<view class="container">
+  <!-- 孩子信息头部 -->
+  <view class="child-header">
+    <view class="child-avatar">
+      <text class="avatar-icon">👦</text>
+    </view>
+    <view class="child-info">
+      <text class="child-name">{{child.name}}</text>
+      <text class="child-phone">{{child.phone}}</text>
+    </view>
+  </view>
+
+  <!-- 今日数据 -->
+  <view class="data-section">
+    <text class="section-title">今日学习</text>
+    <view class="stats-card">
+      <view class="stat-item">
+        <text class="stat-value">{{child.todayWords || 0}}</text>
+        <text class="stat-label">新词</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-value">{{child.todayReview || 0}}</text>
+        <text class="stat-label">复习</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-value">{{child.streakDays || 0}}</text>
+        <text class="stat-label">连续天数</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 总体进度 -->
+  <view class="data-section">
+    <text class="section-title">学习进度</text>
+    <view class="progress-card">
+      <view class="progress-header">
+        <text class="progress-label">单词书完成度</text>
+        <text class="progress-value">{{child.progress || 0}}%</text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{child.progress || 0}}%"></view>
+      </view>
+      <view class="progress-detail">
+        <text>已学 {{child.learnedWords || 0}} 词</text>
+        <text>共 {{child.totalWords || 0}} 词</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最近学习记录 -->
+  <view class="data-section">
+    <text class="section-title">最近学习</text>
+    <view wx:if="{{recentRecords.length > 0}}" class="records-list">
+      <view class="record-item" wx:for="{{recentRecords}}" wx:key="date">
+        <view class="record-date">
+          <text class="date-day">{{item.day}}</text>
+          <text class="date-month">{{item.month}}月</text>
+        </view>
+        <view class="record-content">
+          <text class="record-words">新词 {{item.newWords}} / 复习 {{item.reviewWords}}</text>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-tip">
+      <text class="empty-text">暂无学习记录</text>
+    </view>
+  </view>
+</view>

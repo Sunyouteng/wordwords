@@ -1,0 +1,181 @@
+<view class="container">
+  <!-- 顶部区域 -->
+  <view class="header">
+    <text class="header-title">背背</text>
+    <view class="ranking-btn" bindtap="onShowRanking">
+      <text class="ranking-icon">🪜</text>
+      <text class="ranking-text">排名</text>
+    </view>
+  </view>
+
+  <!-- 今日计划卡片 -->
+  <view class="plan-card">
+    <view class="plan-header">
+      <text class="plan-title">今日计划</text>
+      <text class="plan-date">{{currentDate}}</text>
+    </view>
+
+    <!-- 新单词学习 -->
+    <view class="plan-section">
+      <view class="plan-item-top">
+        <view class="plan-item-info">
+          <view class="plan-item-icon new">📖</view>
+          <view class="plan-item-text">
+            <text class="plan-item-title">今日新学</text>
+            <text class="plan-item-desc">学习新单词</text>
+          </view>
+        </view>
+        <view class="plan-item-progress">
+          <text class="progress-text">{{learnedToday}}/{{planTodayNew}}</text>
+        </view>
+      </view>
+      <view class="plan-btn" bindtap="onLearnNew">
+        <text class="plan-btn-text">学习新单词</text>
+      </view>
+    </view>
+
+    <!-- 复习 -->
+    <view class="plan-section">
+      <view class="plan-item-top">
+        <view class="plan-item-info">
+          <view class="plan-item-icon review">🔄</view>
+          <view class="plan-item-text">
+            <text class="plan-item-title">今日复习</text>
+            <text class="plan-item-desc">复习已学单词</text>
+          </view>
+        </view>
+        <view class="plan-item-progress">
+          <text class="progress-text">{{reviewedToday}}/{{planTodayReview}}</text>
+        </view>
+      </view>
+      <view class="plan-btn" bindtap="onReview">
+        <text class="plan-btn-text">复习旧单词</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 统计概览 -->
+  <view class="stats-overview">
+    <view class="stat-item">
+      <text class="stat-value">{{streakDays}}</text>
+      <text class="stat-label">连续学习(天)</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{totalLearned}}</text>
+      <text class="stat-label">已背词汇</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{progress}}%</text>
+      <text class="stat-label">总进度</text>
+    </view>
+  </view>
+
+  <!-- 无计划提示 -->
+  <view class="no-plan-tip" wx:if="{{!hasPlan}}" bindtap="onSetupPlan">
+    <text>点击设置学习计划</text>
+  </view>
+</view>
+
+<!-- 单词学习弹窗 -->
+<view wx:if="{{showWordModal}}" class="word-modal">
+  <view class="modal-mask" bindtap="onCloseWordModal"></view>
+  <view class="modal-content">
+    <!-- 撒花效果 -->
+    <view wx:if="{{showCelebration}}" class="celebration">
+      <text class="celebration-emoji">{{celebrationEmoji}}</text>
+      <text class="celebration-text">恭喜完成！</text>
+    </view>
+
+    <view class="word-card" wx:if="{{!showCelebration}}">
+      <!-- 收藏按钮 -->
+      <view class="word-actions" wx:if="{{showAnswer}}">
+        <view class="favorite-btn {{isFavorited ? 'favorited' : ''}}" bindtap="onToggleFavorite">
+          <text>{{isFavorited ? '★' : '☆'}}</text>
+        </view>
+      </view>
+
+      <view class="word-header">
+        <text class="word-text">{{currentWord.word}}</text>
+        <text class="word-phonetic">{{currentWord.phonetic}}</text>
+      </view>
+
+      <!-- 显示答案 -->
+      <view wx:if="{{showAnswer}}" class="word-answer">
+        <text class="meaning">{{currentWord.meaning}}</text>
+        <text class="example">{{currentWord.example}}</text>
+      </view>
+    </view>
+
+    <!-- 按钮区域 -->
+    <view class="action-buttons-modal" wx:if="{{!showCelebration}}">
+      <!-- 显示答案后显示"下一个"按钮 -->
+      <view wx:if="{{showAnswer}}" class="btn-next" bindtap="onNextWord">
+        <text>下一个</text>
+      </view>
+      <!-- 初始状态显示"太熟了"和"不太确定"按钮 -->
+      <block wx:else>
+        <view class="btn-too-easy" bindtap="onMarkTooEasy">
+          <text>太熟了</text>
+        </view>
+        <view class="btn-not-sure" bindtap="onMarkNotSure">
+          <text>不太确定</text>
+        </view>
+      </block>
+    </view>
+
+    <view class="progress-info-mini" wx:if="{{!showCelebration}}">
+      <text>{{currentIndex + 1}} / {{totalWords}}</text>
+    </view>
+  </view>
+</view>
+
+<!-- 首次设置弹窗 -->
+<view wx:if="{{showSetupModal}}" class="setup-modal">
+  <view class="modal-mask"></view>
+  <view class="modal-content setup-content">
+    <view class="setup-header">
+      <text class="setup-title">设置学习计划</text>
+    </view>
+
+    <!-- 选择单词书 -->
+    <view class="setup-section">
+      <text class="setup-label">选择单词书</text>
+      <view class="wordbook-list">
+        <view class="wordbook-item {{selectedBookType === 'ielts' ? 'selected' : ''}}" bindtap="onSelectBook" data-type="ielts">
+          <text>📚</text><text>雅思词汇</text>
+        </view>
+        <view class="wordbook-item {{selectedBookType === 'toefl' ? 'selected' : ''}}" bindtap="onSelectBook" data-type="toefl">
+          <text>📝</text><text>托福词汇</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 设定完成时间 -->
+    <view class="setup-section">
+      <text class="setup-label">计划多少天背完？</text>
+      <view class="days-input">
+        <view class="days-btn minus" bindtap="onDecreaseDays">-</view>
+        <input class="days-value" type="number" value="{{selectedDays}}" bindinput="onDaysInput"/>
+        <view class="days-btn add" bindtap="onIncreaseDays">+</view>
+        <text class="days-unit">天</text>
+      </view>
+    </view>
+
+    <!-- 每日任务预览 -->
+    <view class="setup-preview">
+      <text class="preview-label">每日任务预览</text>
+      <view class="preview-stats">
+        <view class="preview-item">
+          <text class="preview-value">{{previewDailyNew}}</text>
+          <text class="preview-name">新单词/天</text>
+        </view>
+        <view class="preview-item">
+          <text class="preview-value">{{previewDailyReview}}</text>
+          <text class="preview-name">复习/天</text>
+        </view>
+      </view>
+    </view>
+
+    <button class="btn-start" bindtap="onConfirmSetup">开始学习</button>
+  </view>
+</view>

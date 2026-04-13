@@ -1,0 +1,45 @@
+<view class="container">
+  <!-- 家长端头部 -->
+  <view class="header">
+    <text class="title">家长端</text>
+    <text class="subtitle">查看孩子的学习情况</text>
+  </view>
+
+  <!-- 绑定孩子入口 -->
+  <view class="add-child" bindtap="onAddChild">
+    <text class="add-icon">+</text>
+    <text class="add-text">添加孩子</text>
+  </view>
+
+  <!-- 孩子列表 -->
+  <view class="children-section">
+    <text class="section-title">已绑定孩子</text>
+    <view wx:if="{{children.length > 0}}" class="children-list">
+      <view class="child-card" wx:for="{{children}}" wx:key="id" bindtap="onViewChild" data-id="{{item.id}}">
+        <view class="child-avatar">
+          <text class="avatar-icon">👦</text>
+        </view>
+        <view class="child-info">
+          <text class="child-name">{{item.name}}</text>
+          <text class="child-phone">{{item.phone}}</text>
+        </view>
+        <view class="child-stats">
+          <view class="stat">
+            <text class="stat-value">{{item.todayWords}}</text>
+            <text class="stat-label">今日</text>
+          </view>
+          <view class="stat">
+            <text class="stat-value">{{item.streakDays}}</text>
+            <text class="stat-label">连续</text>
+          </view>
+        </view>
+        <text class="arrow">›</text>
+      </view>
+    </view>
+    <view wx:else class="empty-tip">
+      <text class="empty-icon">👨‍👩‍👧</text>
+      <text class="empty-text">还没有绑定孩子</text>
+      <text class="empty-subtext">点击上方添加孩子</text>
+    </view>
+  </view>
+</view>

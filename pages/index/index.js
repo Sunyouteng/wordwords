@@ -1,0 +1,471 @@
+// pages/index/index.js
+const app = getApp()
+const spacedRepetition = require('../../utils/spaced-repetition.js')
+const ieltsData = require('../../utils/data/ielts-words.js')
+
+Page({
+  data: {
+    currentDate: '',
+    // 计划相关
+    hasPlan: false,
+    selectedWordbookName: '',
+    selectedWordbookType: 'ielts',
+    selectedDays: 30,
+    planTodayNew: 0,
+    planTodayReview: 0,
+    // 今日进度
+    learnedToday: 0,
+    reviewedToday: 0,
+    // 统计
+    streakDays: 0,
+    totalLearned: 0,
+    progress: 0,
+    // 弹窗相关
+    showWordModal: false,
+    showAnswer: false,
+    showSetupModal: false,
+    showCelebration: false,
+    celebrationEmoji: '🎉',
+    currentWord: {},
+    currentIndex: 0,
+    totalWords: 0,
+    currentMode: '',
+    wordList: [],
+    isFavorited: false,
+    // 记录不确定的单词，用于稍后重复
+    uncertainWords: [],
+    uncertainIndex: 0,
+    // 设置预览
+    previewDailyNew: 0,
+    previewDailyReview: 10
+  },
+
+  onLoad() {
+    this.initDate()
+    this.loadData()
+  },
+
+  onShow() {
+    this.loadData()
+  },
+
+  initDate() {
+    const now = new Date()
+    const month = now.getMonth() + 1
+    const day = now.getDate()
+    this.setData({ currentDate: `${month}月${day}日` })
+  },
+
+  loadData() {
+    const hasPlan = wx.getStorageSync('hasPlan') || false
+    const selectedWordbookType = app.globalData.selectedWordbookType || wx.getStorageSync('selectedWordbookType') || ''
+    const selectedWordbookName = app.globalData.selectedWordbookName || wx.getStorageSync('selectedWordbookName') || ''
+
+    const todayStr = this.getTodayString()
+    const todayStats = wx.getStorageSync('todayStats') || { learned: 0, reviewed: 0, date: '' }
+
+    let learnedToday = 0
+    let reviewedToday = 0
+    if (todayStats.date === todayStr) {
+      learnedToday = todayStats.learned
+      reviewedToday = todayStats.reviewed
+    }
+
+    const streakDays = wx.getStorageSync('streakDays') || 0
+    const totalLearned = wx.getStorageSync('totalLearned') || 0
+    const progress = Math.round((totalLearned / 3427) * 100) || 0
+
+    const plan = wx.getStorageSync('learningPlan') || { dailyNewWords: 10, dailyReviewWords: 20 }
+    const planTodayNew = plan.dailyNewWords || 10
+    const planTodayReview = plan.dailyReviewWords || 20
+
+    this.setData({
+      hasPlan,
+      selectedWordbookType,
+      selectedWordbookName,
+      learnedToday,
+      reviewedToday,
+      streakDays,
+      totalLearned,
+      progress,
+      planTodayNew,
+      planTodayReview,
+      showSetupModal: !hasPlan
+    })
+
+    if (hasPlan) {
+      this.updatePreview()
+    }
+  },
+
+  getTodayString() {
+    const now = new Date()
+    return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`
+  },
+
+  updateTodayStats(learned, reviewed) {
+    const todayStr = this.getTodayString()
+    wx.setStorageSync('todayStats', {
+      date: todayStr,
+      learned: learned,
+      reviewed: reviewed
+    })
+  },
+
+  updatePreview() {
+    const { selectedWordbookType, selectedDays } = this.data
+    const totalCount = selectedWordbookType === 'toefl' ? 4264 : 3427
+    const dailyNew = Math.ceil(totalCount / selectedDays)
+    const previewDailyReview = 20
+
+    this.setData({
+      previewDailyNew: dailyNew,
+      previewDailyReview: previewDailyReview
+    })
+  },
+
+  // 设置相关
+  onSetupPlan() {
+    this.setData({ showSetupModal: true })
+  },
+
+  onSelectBook(e) {
+    const type = e.currentTarget.dataset.type
+    const name = type === 'ielts' ? '雅思词汇' : '托福词汇'
+    this.setData({
+      selectedBookType: type,
+      selectedWordbookName: name
+    })
+    this.updatePreview()
+  },
+
+  onDecreaseDays() {
+    if (this.data.selectedDays > 7) {
+      this.setData({ selectedDays: this.data.selectedDays - 7 })
+      this.updatePreview()
+    }
+  },
+
+  onIncreaseDays() {
+    if (this.data.selectedDays < 365) {
+      this.setData({ selectedDays: this.data.selectedDays + 7 })
+      this.updatePreview()
+    }
+  },
+
+  onDaysInput(e) {
+    const days = parseInt(e.detail.value) || 30
+    this.setData({ selectedDays: Math.max(7, Math.min(365, days)) })
+    this.updatePreview()
+  },
+
+  onConfirmSetup() {
+    const { selectedWordbookType, selectedWordbookName, selectedDays, previewDailyNew, previewDailyReview } = this.data
+
+    wx.setStorageSync('hasPlan', true)
+    wx.setStorageSync('selectedWordbookType', selectedWordbookType)
+    wx.setStorageSync('selectedWordbookName', selectedWordbookName)
+    wx.setStorageSync('selectedDays', selectedDays)
+    wx.setStorageSync('learningPlan', {
+      dailyNewWords: previewDailyNew,
+      dailyReviewWords: previewDailyReview
+    })
+
+    app.globalData.selectedWordbookType = selectedWordbookType
+    app.globalData.selectedWordbookName = selectedWordbookName
+
+    this.setData({
+      hasPlan: true,
+      selectedWordbookType,
+      selectedWordbookName,
+      planTodayNew: previewDailyNew,
+      planTodayReview: previewDailyReview,
+      showSetupModal: false
+    })
+
+    wx.showToast({ title: '计划设置成功', icon: 'success' })
+  },
+
+  onShowRanking() {
+    wx.showToast({ title: '排名功能即将上线', icon: 'none' })
+  },
+
+  onLearnNew() {
+    if (!this.data.hasPlan) {
+      this.onSetupPlan()
+      return
+    }
+
+    const words = ieltsData.words.slice(0, this.data.planTodayNew).map(w => ({
+      word: w.word,
+      phonetic: w.phonetic || '',
+      meaning: w.meaning || '',
+      example: w.example || '',
+      level: 0
+    }))
+
+    this.startLearning(words, 'new')
+  },
+
+  onReview() {
+    if (!this.data.hasPlan) {
+      this.onSetupPlan()
+      return
+    }
+
+    const reviewQueue = wx.getStorageSync('reviewQueue') || []
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+
+    const dueWords = reviewQueue.filter(item => {
+      if (!item.nextReviewDate) return false
+      const reviewDate = new Date(item.nextReviewDate)
+      reviewDate.setHours(0, 0, 0, 0)
+      return reviewDate <= today
+    })
+
+    if (dueWords.length === 0) {
+      wx.showToast({ title: '暂无待复习单词', icon: 'none' })
+      return
+    }
+
+    const words = dueWords.slice(0, this.data.planTodayReview).map(w => ({
+      word: w.word,
+      phonetic: w.phonetic || '',
+      meaning: w.meaning || '',
+      example: w.example || '',
+      level: w.level || 0
+    }))
+
+    this.startLearning(words, 'review')
+  },
+
+  startLearning(words, mode) {
+    if (words.length === 0) {
+      wx.showToast({ title: '没有可学习的单词', icon: 'none' })
+      return
+    }
+
+    const favorites = wx.getStorageSync('favorites') || []
+    const isFavorited = favorites.some(f => f.word === words[0].word)
+
+    this.setData({
+      showWordModal: true,
+      showAnswer: false,
+      showCelebration: false,
+      wordList: words,
+      currentIndex: 0,
+      totalWords: words.length,
+      currentMode: mode,
+      currentWord: words[0],
+      isFavorited,
+      uncertainWords: [],
+      uncertainIndex: 0
+    })
+  },
+
+  onCloseWordModal() {
+    wx.showModal({
+      title: '确认退出',
+      content: '确定要退出学习吗？',
+      success: (res) => {
+        if (res.confirm) {
+          this.setData({ showWordModal: false })
+        }
+      }
+    })
+  },
+
+  // 太熟了 - 直接进入下一个，不加入复习队列
+  onMarkTooEasy() {
+    const { currentMode } = this.data
+
+    if (currentMode === 'review') {
+      // 在不确定单词复习模式
+      this.finishCurrentUncertainWord()
+    } else {
+      // 正常学习模式
+      this.goToNextWord()
+    }
+  },
+
+  // 完成当前不确定单词的复习
+  finishCurrentUncertainWord() {
+    const { uncertainWords } = this.data
+
+    if (uncertainWords.length > 0) {
+      // 还有更多不确定单词
+      this.startUncertainReview()
+    } else {
+      // 所有单词都复习完了
+      this.finishLearning()
+    }
+  },
+
+  // 不太确定 - 显示答案，然后显示"下一个"按钮等待用户点击
+  onMarkNotSure() {
+    const { currentWord, uncertainWords, currentIndex, wordList, currentMode } = this.data
+
+    const favorites = wx.getStorageSync('favorites') || []
+    const isFavorited = favorites.some(f => f.word === currentWord.word)
+
+    // 显示答案
+    this.setData({
+      showAnswer: true,
+      isFavorited: isFavorited,
+      uncertainWords: [...uncertainWords, { ...currentWord, originalIndex: currentIndex }]
+    })
+  },
+
+  // 继续复习不确定单词
+  continueUncertainReview() {
+    const { uncertainWords } = this.data
+
+    if (uncertainWords.length > 0) {
+      this.startUncertainReview()
+    } else {
+      this.finishLearning()
+    }
+  },
+
+  // 点击"下一个"按钮，继续下一个单词
+  onNextWord() {
+    const { currentIndex, wordList } = this.data
+    const nextIndex = currentIndex + 1
+
+    if (nextIndex < wordList.length) {
+      const nextWord = wordList[nextIndex]
+      const favorites = wx.getStorageSync('favorites') || []
+      const isFavorited = favorites.some(f => f.word === nextWord.word)
+
+      this.setData({
+        currentIndex: nextIndex,
+        currentWord: nextWord,
+        showAnswer: false,
+        isFavorited
+      })
+    } else {
+      // 所有正常单词都浏览完了
+      this.finishFirstPass()
+    }
+  },
+
+  // 收藏/取消收藏
+  onToggleFavorite() {
+    const { currentWord, isFavorited } = this.data
+    if (!currentWord.word) return
+
+    let favorites = wx.getStorageSync('favorites') || []
+
+    if (isFavorited) {
+      favorites = favorites.filter(f => f.word !== currentWord.word)
+      this.setData({ isFavorited: false })
+      wx.showToast({ title: '已取消收藏', icon: 'none' })
+    } else {
+      favorites.push({
+        word: currentWord.word,
+        phonetic: currentWord.phonetic,
+        meaning: currentWord.meaning,
+        example: currentWord.example,
+        collectedAt: Date.now()
+      })
+      this.setData({ isFavorited: true })
+      wx.showToast({ title: '已添加到收藏', icon: 'success' })
+    }
+
+    wx.setStorageSync('favorites', favorites)
+  },
+
+  goToNextWord() {
+    const { currentIndex, wordList, currentMode } = this.data
+
+    if (currentMode === 'review') {
+      // 在不确定单词复习模式
+      this.finishCurrentUncertainWord()
+      return
+    }
+
+    // 太熟了不加入复习队列，直接进入下一个
+    const nextIndex = currentIndex + 1
+    if (nextIndex < wordList.length) {
+      const nextWord = wordList[nextIndex]
+      const favorites = wx.getStorageSync('favorites') || []
+      const isFavorited = favorites.some(f => f.word === nextWord.word)
+
+      this.setData({
+        currentIndex: nextIndex,
+        currentWord: nextWord,
+        showAnswer: false,
+        isFavorited
+      })
+    } else {
+      // 所有正常单词都浏览完了
+      this.finishFirstPass()
+    }
+  },
+
+  // 第一遍浏览完成，检查是否有不确定的单词需要复习
+  finishFirstPass() {
+    const { uncertainWords } = this.data
+
+    if (uncertainWords.length > 0) {
+      // 开始复习不确定的单词
+      this.startUncertainReview()
+    } else {
+      // 学习完成
+      this.finishLearning()
+    }
+  },
+
+  // 开始复习不确定的单词
+  startUncertainReview() {
+    const { uncertainWords } = this.data
+    const word = uncertainWords[0]
+    const favorites = wx.getStorageSync('favorites') || []
+    const isFavorited = favorites.some(f => f.word === word.word)
+
+    this.setData({
+      currentWord: word,
+      showAnswer: false,
+      isFavorited,
+      uncertainWords: uncertainWords.slice(1),
+      currentMode: 'review'
+    })
+  },
+
+  // 完成学习
+  finishLearning() {
+    const { wordList, currentMode } = this.data
+
+    let { learnedToday, reviewedToday, totalLearned } = this.data
+    if (currentMode === 'new') {
+      learnedToday += wordList.length
+      totalLearned += wordList.length
+    } else {
+      reviewedToday += wordList.length
+    }
+
+    this.setData({ learnedToday, reviewedToday, totalLearned })
+    this.updateTodayStats(learnedToday, reviewedToday)
+    wx.setStorageSync('totalLearned', totalLearned)
+
+    // 显示撒花效果
+    this.showCelebration()
+  },
+
+  // 显示撒花动画
+  showCelebration() {
+    this.setData({ showCelebration: true })
+
+    let emojis = ['🎉', '🎊', '✨', '🌟', '💫']
+    let count = 0
+    const interval = setInterval(() => {
+      this.setData({ celebrationEmoji: emojis[count % emojis.length] })
+      count++
+      if (count > 15) {
+        clearInterval(interval)
+        this.setData({ showWordModal: false, showCelebration: false })
+      }
+    }, 200)
+  }
+})

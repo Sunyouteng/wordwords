@@ -1,0 +1,25 @@
+<view class="container">
+  <view class="header">
+    <text class="title">选择单词书</text>
+    <text class="subtitle">选择适合您的考试类型</text>
+  </view>
+
+  <view class="wordbook-list">
+    <view class="wordbook-item {{item.type}}" wx:for="{{wordbooks}}" wx:key="type" bindtap="onSelectWordbook" data-type="{{item.type}}">
+      <view class="wordbook-info">
+        <view class="wordbook-icon">{{item.icon}}</view>
+        <view class="wordbook-details">
+          <text class="wordbook-name">{{item.name}}</text>
+          <text class="wordbook-count">{{item.totalCount}} 词汇</text>
+        </view>
+      </view>
+      <view class="wordbook-progress">
+        <view class="progress-bar">
+          <view class="progress-fill" style="width: {{item.progress}}%"></view>
+        </view>
+        <text class="progress-text">{{item.progress}}%</text>
+      </view>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+</view>

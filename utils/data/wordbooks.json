@@ -1,0 +1,14 @@
+{
+  "wordbooks": [
+    {
+      "name": "雅思词汇",
+      "type": "ielts",
+      "totalCount": 3427
+    },
+    {
+      "name": "托福词汇",
+      "type": "toefl",
+      "totalCount": 4264
+    }
+  ]
+}
