@@ -521,12 +521,12 @@ Page({
     const interval = setInterval(() => {
       this.setData({ celebrationEmoji: emojis[count % emojis.length] })
       count++
-      if (count > 15) {
+      if (count > 5) {
         clearInterval(interval)
         this.setData({ showWordModal: false, showCelebration: false })
         // 重新加载数据刷新首页显示
         this.loadData()
       }
-    }, 200)
+    }, 150)
   }
 })
