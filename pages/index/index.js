@@ -71,15 +71,25 @@ Page({
       reviewedToday = todayStats.reviewed
     }
 
-    console.log('loadData: todayStr=', todayStr, 'todayStats=', todayStats, 'learnedToday=', learnedToday)
-
     const streakDays = wx.getStorageSync('streakDays') || 0
     const totalLearned = wx.getStorageSync('totalLearned') || 0
     const progress = Math.round((totalLearned / 3427) * 100) || 0
 
+    // 计算今日实际到期的复习单词数
+    const reviewQueue = wx.getStorageSync('reviewQueue') || []
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    const dueReviewCount = reviewQueue.filter(item => {
+      if (!item.nextReviewDate) return false
+      const reviewDate = new Date(item.nextReviewDate)
+      reviewDate.setHours(0, 0, 0, 0)
+      return reviewDate <= today
+    }).length
+
     const plan = wx.getStorageSync('learningPlan') || { dailyNewWords: 10, dailyReviewWords: 20 }
     const planTodayNew = plan.dailyNewWords || 10
-    const planTodayReview = plan.dailyReviewWords || 20
+    // 今日实际到期的复习单词数（第一天新学则为0）
+    const planTodayReview = dueReviewCount
 
     this.setData({
       hasPlan,
