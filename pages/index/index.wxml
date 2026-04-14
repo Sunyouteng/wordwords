@@ -175,10 +175,6 @@
           <text class="preview-value">{{previewDailyNew}}</text>
           <text class="preview-name">新单词/天</text>
         </view>
-        <view class="preview-item">
-          <text class="preview-value">{{previewDailyReview}}</text>
-          <text class="preview-name">复习/天</text>
-        </view>
       </view>
     </view>
 

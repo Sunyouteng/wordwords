@@ -36,8 +36,7 @@ Page({
     uncertainWords: [],
     uncertainIndex: 0,
     // 设置预览
-    previewDailyNew: 0,
-    previewDailyReview: 10
+    previewDailyNew: 0
   },
 
   onLoad() {
@@ -86,7 +85,7 @@ Page({
       return reviewDate <= today
     }).length
 
-    const plan = wx.getStorageSync('learningPlan') || { dailyNewWords: 10, dailyReviewWords: 20 }
+    const plan = wx.getStorageSync('learningPlan') || { dailyNewWords: 10 }
     const planTodayNew = plan.dailyNewWords || 10
     // 今日实际到期的复习单词数（第一天新学则为0）
     const planTodayReview = dueReviewCount
@@ -128,11 +127,9 @@ Page({
     const { selectedWordbookType, selectedDays } = this.data
     const totalCount = selectedWordbookType === 'toefl' ? 4264 : 3427
     const dailyNew = Math.ceil(totalCount / selectedDays)
-    const previewDailyReview = 20
 
     this.setData({
-      previewDailyNew: dailyNew,
-      previewDailyReview: previewDailyReview
+      previewDailyNew: dailyNew
     })
   },
 
@@ -172,15 +169,14 @@ Page({
   },
 
   onConfirmSetup() {
-    const { selectedWordbookType, selectedWordbookName, selectedDays, previewDailyNew, previewDailyReview } = this.data
+    const { selectedWordbookType, selectedWordbookName, selectedDays, previewDailyNew } = this.data
 
     wx.setStorageSync('hasPlan', true)
     wx.setStorageSync('selectedWordbookType', selectedWordbookType)
     wx.setStorageSync('selectedWordbookName', selectedWordbookName)
     wx.setStorageSync('selectedDays', selectedDays)
     wx.setStorageSync('learningPlan', {
-      dailyNewWords: previewDailyNew,
-      dailyReviewWords: previewDailyReview
+      dailyNewWords: previewDailyNew
     })
 
     app.globalData.selectedWordbookType = selectedWordbookType
@@ -191,9 +187,11 @@ Page({
       selectedWordbookType,
       selectedWordbookName,
       planTodayNew: previewDailyNew,
-      planTodayReview: previewDailyReview,
       showSetupModal: false
     })
+
+    // 刷新首页数据
+    this.loadData()
 
     wx.showToast({ title: '计划设置成功', icon: 'success' })
   },
