@@ -65,6 +65,32 @@
   color: #999;
 }
 
+.plan-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.plan-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wordbook-name {
+  font-size: 14px;
+  color: #667eea;
+  font-weight: 500;
+}
+
+.modify-btn {
+  font-size: 12px;
+  color: #999;
+  padding: 4px 8px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+}
+
 /* 学习单元 */
 .plan-section {
   margin-bottom: 20px;

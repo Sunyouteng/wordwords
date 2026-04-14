@@ -11,8 +11,14 @@
   <!-- 今日计划卡片 -->
   <view class="plan-card">
     <view class="plan-header">
-      <text class="plan-title">今日计划</text>
-      <text class="plan-date">{{currentDate}}</text>
+      <view class="plan-header-left">
+        <text class="plan-title">今日计划</text>
+        <text class="plan-date">{{currentDate}}</text>
+      </view>
+      <view class="plan-header-right" wx:if="{{hasPlan}}">
+        <text class="wordbook-name">{{selectedWordbookName}}</text>
+        <text class="modify-btn" bindtap="onSetupPlan">修改</text>
+      </view>
     </view>
 
     <!-- 新单词学习 -->
