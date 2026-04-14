@@ -528,6 +528,8 @@ Page({
       if (count > 15) {
         clearInterval(interval)
         this.setData({ showWordModal: false, showCelebration: false })
+        // 重新加载数据刷新首页显示
+        this.loadData()
       }
     }, 200)
   }
