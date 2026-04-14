@@ -506,8 +506,6 @@ Page({
       reviewedToday += wordList.length
     }
 
-    console.log('finishLearning: learnedToday=', learnedToday, 'reviewedToday=', reviewedToday)
-
     this.setData({ learnedToday, reviewedToday, totalLearned })
     this.updateTodayStats(learnedToday, reviewedToday)
     wx.setStorageSync('totalLearned', totalLearned)
