@@ -32,8 +32,15 @@ Page({
       const todayRecords = studyRecords.filter(r => r.date === todayStr)
       const todayStudyTime = todayRecords.reduce((sum, r) => sum + r.duration, 0)
 
+      // 格式化学习时长显示
+      let studyTimeText = todayStudyTime + '秒'
+      if (todayStudyTime > 60) {
+        studyTimeText = (todayStudyTime / 60).toFixed(1) + '分钟'
+      }
+
       this.setData({
         todayStudyTime: todayStudyTime,
+        studyTimeText: studyTimeText,
         todayStudyRecords: todayRecords
       })
     } else {
