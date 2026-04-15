@@ -8,7 +8,9 @@
     "pages/my/my",
     "pages/parent/parent",
     "pages/bind-child/bind-child",
-    "pages/child-detail/child-detail"
+    "pages/child-detail/child-detail",
+    "pages/rank/rank",
+    "pages/calendar/calendar"
   ],
   "window": {
     "navigationBarBackgroundColor": "#ffffff",

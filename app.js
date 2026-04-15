@@ -14,7 +14,6 @@ App({
         env: 'cloudbase-3gb5gddn8b442129',
         traceUser: true
       })
-      console.log('云开发初始化成功')
     } catch (e) {
       console.error('云开发初始化失败:', e)
     }
@@ -43,7 +42,6 @@ App({
             name: 'login',
             data: { code: loginRes.code },
             success: (res) => {
-              console.log('login云函数返回:', res)
               if (res.result && res.result.openid) {
                 this.globalData.openid = res.result.openid
                 wx.setStorageSync('openid', res.result.openid)

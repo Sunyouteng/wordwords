@@ -2,7 +2,7 @@
 const cloud = require('wx-server-sdk')
 
 cloud.init({
-  env: cloud.env.GLOBAL
+  env: 'cloudbase-3gb5gddn8b442129'
 })
 
 // 云函数入口函数

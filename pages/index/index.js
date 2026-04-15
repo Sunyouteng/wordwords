@@ -111,7 +111,10 @@ Page({
 
   getTodayString() {
     const now = new Date()
-    return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`
+    const year = now.getFullYear()
+    const month = String(now.getMonth() + 1).padStart(2, '0')
+    const day = String(now.getDate()).padStart(2, '0')
+    return `${year}-${month}-${day}`
   },
 
   updateTodayStats(learned, reviewed) {
@@ -120,6 +123,36 @@ Page({
       date: todayStr,
       learned: learned,
       reviewed: reviewed
+    })
+  },
+
+  // 增量更新今日统计（中途退出时调用）
+  incrementTodayStats(learnedDelta, reviewedDelta) {
+    const todayStr = this.getTodayString()
+    const todayStats = wx.getStorageSync('todayStats') || { learned: 0, reviewed: 0, date: '' }
+
+    let learned = todayStats.learned || 0
+    let reviewed = todayStats.reviewed || 0
+
+    if (todayStats.date === todayStr) {
+      learned += learnedDelta
+      reviewed += reviewedDelta
+    } else {
+      // 日期变了，重置统计
+      learned = learnedDelta
+      reviewed = reviewedDelta
+    }
+
+    wx.setStorageSync('todayStats', {
+      date: todayStr,
+      learned: learned,
+      reviewed: reviewed
+    })
+
+    // 更新页面显示
+    this.setData({
+      learnedToday: learned,
+      reviewedToday: reviewed
     })
   },
 
@@ -197,7 +230,7 @@ Page({
   },
 
   onShowRanking() {
-    wx.showToast({ title: '排名功能即将上线', icon: 'none' })
+    wx.navigateTo({ url: '/pages/rank/rank' })
   },
 
   onLearnNew() {
@@ -301,25 +334,32 @@ Page({
 
   // 太熟了 - 认识这个单词，下次复习间隔加长
   onMarkTooEasy() {
-    const { currentMode } = this.data
+    const { currentMode, currentWord } = this.data
 
     if (currentMode === 'review') {
       // 在不确定单词复习模式
       this.finishCurrentUncertainWord()
     } else {
-      // 正常学习模式
-      this.addToReviewQueue(this.data.currentWord, 'good')
+      // 正常学习模式 - 增量更新统计和总进度
+      this.incrementTodayStats(1, 0)
+      // 更新 totalLearned 并保存
+      const totalLearned = (wx.getStorageSync('totalLearned') || 0) + 1
+      wx.setStorageSync('totalLearned', totalLearned)
+      this.setData({ totalLearned })
+      // 添加到复习队列
+      this.addToReviewQueue(currentWord, 'good')
       this.goToNextWord()
     }
   },
 
   // 完成当前不确定单词的复习
   finishCurrentUncertainWord() {
-    const { uncertainWords, currentWord } = this.data
+    const { uncertainWords, currentWord, currentMode } = this.data
 
     // 将当前不确定单词加入复习队列（下次复习间隔保持当前等级）
     if (currentWord && currentWord.word) {
       this.addToReviewQueue(currentWord, 'good')
+      // 只有在纯复习模式下才增量更新（学习模式下已在onNextWord中更新）
     }
 
     if (uncertainWords.length > 0) {
@@ -393,8 +433,15 @@ Page({
 
   // 点击"下一个"按钮，继续下一个单词
   onNextWord() {
-    const { currentIndex, wordList } = this.data
+    const { currentIndex, wordList, currentMode } = this.data
     const nextIndex = currentIndex + 1
+
+    // 统计已浏览的单词（不管是新学还是复习）
+    if (currentMode === 'new') {
+      this.incrementTodayStats(1, 0)
+    } else {
+      this.incrementTodayStats(0, 1)
+    }
 
     if (nextIndex < wordList.length) {
       const nextWord = wordList[nextIndex]

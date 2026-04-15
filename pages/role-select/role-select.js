@@ -20,15 +20,23 @@ Page({
     if (this.data.selecting) return
     this.setData({ selecting: true })
 
-    // 模拟登录（生成临时openid）
-    const openid = 'user_' + Date.now()
-    app.globalData.openid = openid
-    app.globalData.isLoggedIn = true
-    wx.setStorageSync('openid', openid)
-    wx.setStorageSync('isLoggedIn', true)
+    wx.cloud.callFunction({
+      name: 'login',
+      success: res => {
+        const openid = res.result?.openid || 'user_' + Date.now()
+        app.globalData.openid = openid
+        app.globalData.isLoggedIn = true
+        wx.setStorageSync('openid', openid)
+        wx.setStorageSync('isLoggedIn', true)
 
-    app.selectRole('student', () => {
-      this.navigateToRole('student')
+        app.selectRole('student', () => {
+          this.navigateToRole('student')
+        })
+      },
+      fail: err => {
+        wx.showToast({ title: '云函数调用失败', icon: 'none' })
+        this.setData({ selecting: false })
+      }
     })
   },
 
@@ -36,15 +44,28 @@ Page({
     if (this.data.selecting) return
     this.setData({ selecting: true })
 
-    // 模拟登录（生成临时openid）
-    const openid = 'user_' + Date.now()
-    app.globalData.openid = openid
-    app.globalData.isLoggedIn = true
-    wx.setStorageSync('openid', openid)
-    wx.setStorageSync('isLoggedIn', true)
+    wx.cloud.callFunction({
+      name: 'login',
+      success: res => {
+        if (!res.result?.success) {
+          wx.showToast({ title: res.result?.error || '登录失败', icon: 'none' })
+          this.setData({ selecting: false })
+          return
+        }
+        const openid = res.result.openid
+        app.globalData.openid = openid
+        app.globalData.isLoggedIn = true
+        wx.setStorageSync('openid', openid)
+        wx.setStorageSync('isLoggedIn', true)
 
-    app.selectRole('parent', () => {
-      this.navigateToRole('parent')
+        app.selectRole('parent', () => {
+          this.navigateToRole('parent')
+        })
+      },
+      fail: err => {
+        wx.showToast({ title: '云函数调用失败', icon: 'none' })
+        this.setData({ selecting: false })
+      }
     })
   },
 

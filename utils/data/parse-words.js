@@ -52,7 +52,7 @@ function parseWords(text) {
       }
 
       // 匹配记忆法: [记]
-      if (line.startsWith('['记']') || line.startsWith('记]')) {
+      if (line.startsWith('[记]') || line.startsWith('记]')) {
         记忆法 = line.replace(/^\[\记\]\s*/, '').trim()
         continue
       }

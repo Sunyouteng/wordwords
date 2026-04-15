@@ -1,0 +1,68 @@
+<view class="container">
+  <!-- 顶部导航 -->
+  <view class="nav-header">
+    <view class="back-btn" bindtap="onBack">
+      <text class="back-icon">←</text>
+    </view>
+    <text class="nav-title">学习日历</text>
+    <view class="nav-placeholder"></view>
+  </view>
+
+  <!-- 月份切换 -->
+  <view class="month-switch">
+    <view class="switch-btn" bindtap="onPreMonth">
+      <text class="switch-icon">‹</text>
+    </view>
+    <text class="current-month">{{currentMonthStr}}</text>
+    <view class="switch-btn" bindtap="onNextMonth">
+      <text class="switch-icon">›</text>
+    </view>
+  </view>
+
+  <!-- 统计卡片 -->
+  <view class="stats-card">
+    <view class="stat-item">
+      <text class="stat-value">{{studiedDays}}</text>
+      <text class="stat-label">本月学习天数</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value">{{totalDays}}</text>
+      <text class="stat-label">本月总天数</text>
+    </view>
+  </view>
+
+  <!-- 日历主体 -->
+  <view class="calendar">
+    <!-- 星期头 -->
+    <view class="calendar-header">
+      <text class="weekday">日</text>
+      <text class="weekday">一</text>
+      <text class="weekday">二</text>
+      <text class="weekday">三</text>
+      <text class="weekday">四</text>
+      <text class="weekday">五</text>
+      <text class="weekday">六</text>
+    </view>
+
+    <!-- 日期网格 -->
+    <view class="calendar-body">
+      <view wx:for="{{days}}" wx:key="index" class="day-cell {{item.isPrevMonth || item.isNextMonth ? 'other-month' : ''}} {{item.hasStudy ? 'has-study' : ''}} {{item.isToday ? 'today' : ''}}">
+        <text class="day-text">{{item.day}}</text>
+        <view wx:if="{{item.hasStudy}}" class="study-dot"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 图例 -->
+  <view class="legend">
+    <view class="legend-item">
+      <view class="legend-dot has-study"></view>
+      <text class="legend-text">已学习</text>
+    </view>
+    <view class="legend-item">
+      <view class="legend-dot today"></view>
+      <text class="legend-text">今天</text>
+    </view>
+  </view>
+</view>

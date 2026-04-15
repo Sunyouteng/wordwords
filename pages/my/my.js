@@ -185,5 +185,9 @@ Page({
     this.savePlan()
     this.setData({ showPlanModal: false })
     wx.showToast({ title: '计划已保存', icon: 'success' })
+  },
+
+  onShowCalendar() {
+    wx.navigateTo({ url: '/pages/calendar/calendar' })
   }
 })

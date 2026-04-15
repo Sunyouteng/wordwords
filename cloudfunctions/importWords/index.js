@@ -13,7 +13,7 @@
  */
 
 const cloud = require('wx-server-sdk')
-cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
+cloud.init({ env: 'cloudbase-3gb5gddn8b442129' })
 const db = cloud.database()
 
 exports.main = async (event, context) => {

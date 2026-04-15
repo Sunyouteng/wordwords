@@ -168,14 +168,6 @@ Page({
 
     const result = spacedRepetition.getNextReview(currentWord.level || 0, status)
 
-    console.log('学习记录:', {
-      word: currentWord.word,
-      status,
-      nextReviewDate: result.nextReviewDate,
-      newLevel: result.newLevel,
-      mode: currentMode
-    })
-
     if (currentIndex + 1 < wordList.length) {
       this.setData({
         currentIndex: currentIndex + 1,

@@ -1,3 +1,28 @@
+# OS files
 .DS_Store
+Thumbs.db
+
+# WeChat miniprogram
 node_modules/
 *.log
+package-lock.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Cloud functions dependencies (deployed separately)
+cloudfunctions/*/node_modules/
+
+# Build outputs
+dist/
+
+# Test files
+*.test.js
+*.spec.js
+
+# Temporary files
+*.tmp
+*.temp

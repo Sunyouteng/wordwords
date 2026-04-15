@@ -1,0 +1,56 @@
+<view class="container">
+  <!-- 顶部导航 -->
+  <view class="nav-header">
+    <view class="back-btn" bindtap="onBack">
+      <text class="back-icon">←</text>
+    </view>
+    <text class="nav-title">学习排名</text>
+    <view class="nav-placeholder"></view>
+  </view>
+
+  <!-- 我的排名卡片 -->
+  <view class="my-rank-card">
+    <view class="my-rank-info">
+      <text class="my-rank-label">我的排名</text>
+      <text class="my-rank-value">{{myRank || '--'}}</text>
+    </view>
+    <view class="my-rank-divider"></view>
+    <view class="my-rank-info">
+      <text class="my-rank-label">已学词汇</text>
+      <text class="my-rank-value">{{myProgress}}</text>
+    </view>
+  </view>
+
+  <!-- 排名列表 -->
+  <view class="rank-list">
+    <view class="rank-list-header">
+      <text class="col-rank">排名</text>
+      <text class="col-user">用户</text>
+      <text class="col-words">已学</text>
+      <text class="col-streak">连续天数</text>
+    </view>
+
+    <view class="rank-list-body">
+      <view wx:for="{{rankList}}" wx:key="rank" class="rank-item {{item.isMe ? 'rank-item-me' : ''}}">
+        <view class="col-rank">
+          <text class="rank-badge" wx:if="{{item.rank <= 3}}">{{item.avatar}}</text>
+          <text class="rank-num" wx:else>{{item.rank}}</text>
+        </view>
+        <view class="col-user">
+          <text class="user-name">{{item.nickName}}</text>
+        </view>
+        <view class="col-words">
+          <text class="words-count">{{item.totalLearned}}</text>
+        </view>
+        <view class="col-streak">
+          <text class="streak-count">{{item.streakDays}}天</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-tip" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+</view>
