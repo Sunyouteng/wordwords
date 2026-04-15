@@ -28,19 +28,15 @@ Page({
       const studyRecords = wx.getStorageSync('studyRecords') || []
       const todayStr = this.getTodayString()
 
-      // 计算今日学习时长
+      // 计算今日学习时长（秒）
       const todayRecords = studyRecords.filter(r => r.date === todayStr)
-      const todayStudyTime = todayRecords.reduce((sum, r) => sum + r.duration, 0)
+      const todayStudyTimeSeconds = todayRecords.reduce((sum, r) => sum + r.duration, 0)
 
-      // 格式化学习时长显示
-      let studyTimeText = todayStudyTime + '秒'
-      if (todayStudyTime > 60) {
-        studyTimeText = (todayStudyTime / 60).toFixed(1) + '分钟'
-      }
+      // 转换为分钟
+      const todayStudyTimeMinutes = Math.round(todayStudyTimeSeconds / 60 * 10) / 10
 
       this.setData({
-        todayStudyTime: todayStudyTime,
-        studyTimeText: studyTimeText,
+        todayStudyTime: todayStudyTimeMinutes,
         todayStudyRecords: todayRecords
       })
     } else {

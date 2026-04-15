@@ -10,17 +10,6 @@
     </view>
   </view>
 
-  <!-- 今日学习时长 -->
-  <view class="data-section">
-    <text class="section-title">今日学习时长</text>
-    <view class="stats-card">
-      <view class="stat-item">
-        <text class="stat-value">{{studyTimeText}}</text>
-        <text class="stat-label">今日学习</text>
-      </view>
-    </view>
-  </view>
-
   <!-- 今日数据 -->
   <view class="data-section">
     <text class="section-title">今日学习</text>
@@ -38,6 +27,17 @@
       <view class="stat-item">
         <text class="stat-value">{{child.streakDays || 0}}</text>
         <text class="stat-label">连续天数</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 今日学习时长 -->
+  <view class="data-section">
+    <text class="section-title">学习时长</text>
+    <view class="stats-card">
+      <view class="stat-item">
+        <text class="stat-value">{{todayStudyTime}}</text>
+        <text class="stat-label">分钟</text>
       </view>
     </view>
   </view>
