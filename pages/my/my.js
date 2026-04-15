@@ -88,8 +88,13 @@ Page({
     const newRole = e.currentTarget.dataset.role
     app.selectRole(newRole, (res) => {
       if (res.success) {
-        this.setData({ role: newRole })
-        wx.showToast({ title: '身份已切换', icon: 'success' })
+        this.setData({ role: newRole, showRoleModal: false })
+        // 跳转到对应身份页面
+        if (newRole === 'student') {
+          wx.switchTab({ url: '/pages/index/index' })
+        } else {
+          wx.navigateTo({ url: '/pages/parent/parent' })
+        }
       }
     })
   },
@@ -105,7 +110,7 @@ Page({
       success: (res) => {
         if (res.confirm) {
           app.logout(() => {
-            wx.reLaunch({ url: '/pages/index/index' })
+            wx.reLaunch({ url: '/pages/role-select/role-select' })
           })
         }
       }

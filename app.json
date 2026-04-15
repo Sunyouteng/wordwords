@@ -1,6 +1,7 @@
 {
   "cloud" : true,
   "pages": [
+    "pages/role-select/role-select",
     "pages/index/index",
     "pages/learn/learn",
     "pages/wordbook/wordbook",

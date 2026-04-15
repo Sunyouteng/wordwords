@@ -1,0 +1,30 @@
+<view class="container">
+  <view class="header">
+    <text class="title">欢迎使用背背</text>
+    <text class="subtitle">请选择您的身份</text>
+  </view>
+
+  <view class="role-list">
+    <view class="role-card student" bindtap="onSelectStudent">
+      <view class="role-icon">📚</view>
+      <view class="role-info">
+        <text class="role-name">我是学生</text>
+        <text class="role-desc">开始背单词学习</text>
+      </view>
+      <text class="role-arrow">›</text>
+    </view>
+
+    <view class="role-card parent" bindtap="onSelectParent">
+      <view class="role-icon">👨‍👩‍👧</view>
+      <view class="role-info">
+        <text class="role-name">我是家长</text>
+        <text class="role-desc">查看孩子学习情况</text>
+      </view>
+      <text class="role-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="tip">
+    <text>选择后可在"我的"页面切换身份</text>
+  </view>
+</view>
