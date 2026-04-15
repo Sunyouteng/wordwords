@@ -10,22 +10,9 @@
       <input class="form-input" type="number" maxlength="11" placeholder="请输入孩子手机号" bindinput="onPhoneInput" value="{{phone}}"/>
     </view>
 
-    <!-- 验证码暂时跳过 -->
-    <!--
-    <view class="form-item">
-      <text class="form-label">验证码</text>
-      <view class="code-input">
-        <input class="form-input" type="number" maxlength="6" placeholder="请输入验证码" bindinput="onCodeInput" value="{{code}}"/>
-        <view class="send-code-btn {{countdown > 0 ? 'disabled' : ''}}" bindtap="onSendCode">
-          {{countdown > 0 ? countdown + 's' : '发送验证码'}}
-        </view>
-      </view>
-    </view>
-    -->
-
     <view class="bind-tips">
       <text class="tips-icon">💡</text>
-      <text class="tips-text">绑定前请确保孩子已在小程序中注册并绑定了此手机号</text>
+      <text class="tips-text">请确保孩子已注册并绑定了此手机号</text>
     </view>
 
     <button class="btn-bind" bindtap="onBind" disabled="{{!canBind}}">确认绑定</button>

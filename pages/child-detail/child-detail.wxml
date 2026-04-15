@@ -1,58 +1,51 @@
 <view class="container">
-  <!-- 加载中 -->
-  <view wx:if="{{loading}}" class="loading">
-    <text>加载中...</text>
+  <!-- 孩子信息头部 -->
+  <view class="child-header">
+    <view class="child-avatar">
+      <text class="avatar-icon">👦</text>
+    </view>
+    <view class="child-info">
+      <text class="child-name">{{child.name || '孩子'}}</text>
+      <text class="child-phone">{{child.phone || ''}}</text>
+    </view>
   </view>
 
-  <block wx:else>
-    <!-- 孩子信息头部 -->
-    <view class="child-header">
-      <view class="child-avatar">
-        <text class="avatar-icon">👦</text>
+  <!-- 今日数据 -->
+  <view class="data-section">
+    <text class="section-title">今日学习</text>
+    <view class="stats-card">
+      <view class="stat-item">
+        <text class="stat-value">{{child.todayLearned || 0}}</text>
+        <text class="stat-label">新词</text>
       </view>
-      <view class="child-info">
-        <text class="child-name">{{child.nickName || '孩子'}}</text>
-        <text class="child-phone">{{child.phone || ''}}</text>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-value">{{child.todayReviewed || 0}}</text>
+        <text class="stat-label">复习</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-value">{{child.streakDays || 0}}</text>
+        <text class="stat-label">连续天数</text>
       </view>
     </view>
+  </view>
 
-    <!-- 今日数据 -->
-    <view class="data-section">
-      <text class="section-title">今日学习</text>
-      <view class="stats-card">
-        <view class="stat-item">
-          <text class="stat-value">{{child.todayLearned || 0}}</text>
-          <text class="stat-label">新词</text>
-        </view>
-        <view class="stat-divider"></view>
-        <view class="stat-item">
-          <text class="stat-value">{{child.todayReviewed || 0}}</text>
-          <text class="stat-label">复习</text>
-        </view>
-        <view class="stat-divider"></view>
-        <view class="stat-item">
-          <text class="stat-value">{{child.streakDays || 0}}</text>
-          <text class="stat-label">连续天数</text>
-        </view>
+  <!-- 总体进度 -->
+  <view class="data-section">
+    <text class="section-title">学习进度</text>
+    <view class="progress-card">
+      <view class="progress-header">
+        <text class="progress-label">单词书完成度</text>
+        <text class="progress-value">{{child.progress || 0}}%</text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{child.progress || 0}}%"></view>
+      </view>
+      <view class="progress-detail">
+        <text>已学 {{child.totalLearned || 0}} 词</text>
+        <text>共 3427 词</text>
       </view>
     </view>
-
-    <!-- 总体进度 -->
-    <view class="data-section">
-      <text class="section-title">学习进度</text>
-      <view class="progress-card">
-        <view class="progress-header">
-          <text class="progress-label">单词书完成度</text>
-          <text class="progress-value">{{child.progress || 0}}%</text>
-        </view>
-        <view class="progress-bar">
-          <view class="progress-fill" style="width: {{child.progress || 0}}%"></view>
-        </view>
-        <view class="progress-detail">
-          <text>已学 {{child.totalLearned || 0}} 词</text>
-          <text>共 3427 词</text>
-        </view>
-      </view>
-    </view>
-  </block>
+  </view>
 </view>
