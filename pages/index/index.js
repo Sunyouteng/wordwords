@@ -268,6 +268,9 @@ Page({
     const favorites = wx.getStorageSync('favorites') || []
     const isFavorited = favorites.some(f => f.word === words[0].word)
 
+    // 记录学习开始时间
+    const studyStartTime = Date.now()
+
     this.setData({
       showWordModal: true,
       showAnswer: false,
@@ -277,6 +280,7 @@ Page({
       totalWords: words.length,
       currentMode: mode,
       currentWord: words[0],
+      studyStartTime: studyStartTime,
       isFavorited,
       uncertainWords: [],
       uncertainIndex: 0
@@ -494,7 +498,11 @@ Page({
 
   // 完成学习
   finishLearning() {
-    const { wordList, currentMode } = this.data
+    const { wordList, currentMode, studyStartTime } = this.data
+
+    // 计算学习时长
+    const studyEndTime = Date.now()
+    const duration = Math.round((studyEndTime - studyStartTime) / 1000) // 秒
 
     let { learnedToday, reviewedToday, totalLearned } = this.data
     if (currentMode === 'new') {
@@ -504,12 +512,39 @@ Page({
       reviewedToday += wordList.length
     }
 
+    // 保存学习时长记录
+    this.saveStudyRecord(duration, wordList.length, currentMode)
+
     this.setData({ learnedToday, reviewedToday, totalLearned })
     this.updateTodayStats(learnedToday, reviewedToday)
     wx.setStorageSync('totalLearned', totalLearned)
 
     // 显示撒花效果
     this.showCelebration()
+  },
+
+  // 保存学习记录
+  saveStudyRecord(durationSeconds, wordCount, mode) {
+    const todayStr = this.getTodayString()
+    const now = new Date()
+
+    const studyRecords = wx.getStorageSync('studyRecords') || []
+
+    // 添加今天的记录
+    studyRecords.push({
+      date: todayStr,
+      time: `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`,
+      duration: durationSeconds, // 秒
+      wordCount: wordCount,
+      mode: mode // 'new' or 'review'
+    })
+
+    // 只保留最近30天的记录
+    const thirtyDaysAgo = new Date()
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
+    const filteredRecords = studyRecords.filter(r => new Date(r.date) >= thirtyDaysAgo)
+
+    wx.setStorageSync('studyRecords', filteredRecords)
   },
 
   // 显示撒花动画

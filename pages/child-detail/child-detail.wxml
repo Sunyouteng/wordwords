@@ -10,6 +10,17 @@
     </view>
   </view>
 
+  <!-- 今日学习时长 -->
+  <view class="data-section">
+    <text class="section-title">今日学习时长</text>
+    <view class="stats-card">
+      <view class="stat-item">
+        <text class="stat-value">{{todayStudyTime > 60 ? (todayStudyTime / 60).toFixed(1) + '分钟' : todayStudyTime + '秒'}}</text>
+        <text class="stat-label">今日学习</text>
+      </view>
+    </view>
+  </view>
+
   <!-- 今日数据 -->
   <view class="data-section">
     <text class="section-title">今日学习</text>
