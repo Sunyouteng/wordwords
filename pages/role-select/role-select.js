@@ -3,14 +3,17 @@ const app = getApp()
 
 Page({
   data: {
-    selecting: false
+    selecting: false,
+    loggingIn: false
   },
 
   onLoad() {
     // 检查是否已经选择过角色
     const role = wx.getStorageSync('role')
-    if (role) {
-      // 已选择角色，直接跳转
+    const openid = wx.getStorageSync('openid')
+
+    if (role && openid) {
+      // 已选择角色且已登录，直接跳转
       this.navigateToRole(role)
     }
   },
@@ -19,8 +22,16 @@ Page({
     if (this.data.selecting) return
     this.setData({ selecting: true })
 
-    app.selectRole('student', () => {
-      this.navigateToRole('student')
+    // 先登录获取 openid
+    app.doLogin((res) => {
+      if (res.success) {
+        app.selectRole('student', () => {
+          this.navigateToRole('student')
+        })
+      } else {
+        this.setData({ selecting: false })
+        wx.showToast({ title: '登录失败', icon: 'none' })
+      }
     })
   },
 
@@ -28,8 +39,16 @@ Page({
     if (this.data.selecting) return
     this.setData({ selecting: true })
 
-    app.selectRole('parent', () => {
-      this.navigateToRole('parent')
+    // 先登录获取 openid
+    app.doLogin((res) => {
+      if (res.success) {
+        app.selectRole('parent', () => {
+          this.navigateToRole('parent')
+        })
+      } else {
+        this.setData({ selecting: false })
+        wx.showToast({ title: '登录失败', icon: 'none' })
+      }
     })
   },
 

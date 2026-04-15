@@ -10,6 +10,8 @@
       <input class="form-input" type="number" maxlength="11" placeholder="请输入孩子手机号" bindinput="onPhoneInput" value="{{phone}}"/>
     </view>
 
+    <!-- 验证码暂时跳过 -->
+    <!--
     <view class="form-item">
       <text class="form-label">验证码</text>
       <view class="code-input">
@@ -19,6 +21,7 @@
         </view>
       </view>
     </view>
+    -->
 
     <view class="bind-tips">
       <text class="tips-icon">💡</text>

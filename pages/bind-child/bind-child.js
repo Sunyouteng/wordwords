@@ -27,6 +27,7 @@ Page({
   },
 
   updateCanBind(phone, code) {
+    // 暂时只检查手机号，验证码跳过
     const canBind = /^1[3-9]\d{9}$/.test(phone)
     this.setData({ canBind })
   },
@@ -68,6 +69,12 @@ Page({
       wx.showToast({ title: '请先登录', icon: 'none' })
       return
     }
+
+    // 暂时跳过验证码检查（短信服务未接入）
+    // if (!/^\d{6}$/.test(code)) {
+    //   wx.showToast({ title: '请输入6位验证码', icon: 'none' })
+    //   return
+    // }
 
     wx.showLoading({ title: '绑定中...' })
 
