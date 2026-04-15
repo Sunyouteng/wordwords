@@ -4,6 +4,12 @@
   min-height: 100vh;
 }
 
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: #999;
+}
+
 .child-header {
   display: flex;
   align-items: center;

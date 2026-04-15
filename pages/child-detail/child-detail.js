@@ -1,45 +1,72 @@
 // pages/child-detail/child-detail.js
+const app = getApp()
+
 Page({
   data: {
-    childId: '',
+    childOpenid: '',
     child: {},
-    recentRecords: []
+    recentRecords: [],
+    loading: false
   },
 
   onLoad(options) {
-    if (options.id) {
-      this.setData({ childId: options.id })
+    if (options.openid) {
+      this.setData({ childOpenid: options.openid })
       this.loadChildData()
     }
   },
 
   loadChildData() {
-    // TODO: 从云数据库获取孩子详细数据
-    const childrenList = wx.getStorageSync('childrenList') || []
-    const child = childrenList.find(c => c.id === this.data.childId) || {}
+    const { childOpenid } = this.data
 
-    // 模拟数据
-    const mockChild = {
-      id: this.data.childId,
-      name: child.name || '孩子',
-      phone: child.phone || '',
-      todayWords: 15,
-      todayReview: 32,
-      streakDays: 7,
-      progress: 35,
-      learnedWords: 350,
-      totalWords: 1000
+    if (!childOpenid) {
+      console.error('缺少孩子openid')
+      return
     }
 
-    const mockRecords = [
-      { day: '今天', month: '4', newWords: 15, reviewWords: 32 },
-      { day: '昨天', month: '4', newWords: 10, reviewWords: 25 },
-      { day: '前天', month: '4', newWords: 12, reviewWords: 30 }
-    ]
+    this.setData({ loading: true })
 
-    this.setData({
-      child: mockChild,
-      recentRecords: mockRecords
+    // 获取孩子的用户信息和今日数据
+    const db = wx.cloud.database()
+
+    // 1. 获取孩子信息
+    db.collection('users').where({
+      openid: childOpenid
+    }).get().then(res => {
+      if (res.data.length > 0) {
+        const userInfo = res.data[0]
+        this.setData({
+          'child.nickName': userInfo.nickName || '孩子',
+          'child.phone': userInfo.phone || ''
+        })
+      }
     })
+
+    // 2. 获取今日学习数据
+    const today = new Date()
+    const todayStr = `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`
+
+    db.collection('learning_stats').where({
+      openid: childOpenid,
+      date: todayStr
+    }).get().then(res => {
+      if (res.data.length > 0) {
+        const todayStats = res.data[0]
+        this.setData({
+          'child.todayLearned': todayStats.learnedToday || 0,
+          'child.todayReviewed': todayStats.reviewedToday || 0,
+          'child.streakDays': todayStats.streakDays || 0,
+          'child.totalLearned': todayStats.totalLearned || 0
+        })
+      }
+      this.setData({ loading: false })
+    }).catch(err => {
+      console.error('获取孩子数据失败:', err)
+      this.setData({ loading: false })
+    })
+  },
+
+  onRefresh() {
+    this.loadChildData()
   }
 })

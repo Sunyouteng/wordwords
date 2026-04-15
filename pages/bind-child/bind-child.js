@@ -1,4 +1,6 @@
 // pages/bind-child/bind-child.js
+const app = getApp()
+
 Page({
   data: {
     phone: '',
@@ -25,7 +27,7 @@ Page({
   },
 
   updateCanBind(phone, code) {
-    const canBind = /^1[3-9]\d{9}$/.test(phone) && /^\d{6}$/.test(code)
+    const canBind = /^1[3-9]\d{9}$/.test(phone)
     this.setData({ canBind })
   },
 
@@ -55,33 +57,50 @@ Page({
 
   onBind() {
     const { phone, code } = this.data
+    const openid = app.globalData.openid || wx.getStorageSync('openid')
 
     if (!/^1[3-9]\d{9}$/.test(phone)) {
       wx.showToast({ title: '请输入正确的手机号', icon: 'none' })
       return
     }
 
-    if (!/^\d{6}$/.test(code)) {
-      wx.showToast({ title: '请输入6位验证码', icon: 'none' })
+    if (!openid) {
+      wx.showToast({ title: '请先登录', icon: 'none' })
       return
     }
 
-    // TODO: 调用云函数验证验证码并绑定
-    // 模拟绑定成功
-    const childrenList = wx.getStorageSync('childrenList') || []
-    const newChild = {
-      id: Date.now().toString(),
-      name: '孩子' + (childrenList.length + 1),
-      phone: phone,
-      todayWords: 0,
-      streakDays: 0
-    }
-    childrenList.push(newChild)
-    wx.setStorageSync('childrenList', childrenList)
+    wx.showLoading({ title: '绑定中...' })
 
-    wx.showToast({ title: '绑定成功', icon: 'success' })
-    setTimeout(() => {
-      wx.navigateBack()
-    }, 1500)
+    wx.cloud.callFunction({
+      name: 'bindChild',
+      data: {
+        parentOpenid: openid,
+        childPhone: phone
+      },
+      success: (res) => {
+        console.log('bindChild返回:', res)
+        if (res.result && res.result.success) {
+          wx.showToast({ title: '绑定成功', icon: 'success' })
+          setTimeout(() => {
+            wx.navigateBack()
+          }, 1500)
+        } else {
+          wx.showToast({
+            title: res.result?.error || '绑定失败',
+            icon: 'none'
+          })
+        }
+      },
+      fail: (err) => {
+        console.error('调用bindChild失败:', err)
+        wx.showToast({
+          title: '网络错误',
+          icon: 'none'
+        })
+      },
+      complete: () => {
+        wx.hideLoading()
+      }
+    })
   }
 })

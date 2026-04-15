@@ -3,7 +3,8 @@ const app = getApp()
 
 Page({
   data: {
-    children: []
+    children: [],
+    loading: false
   },
 
   onLoad() {
@@ -15,10 +16,41 @@ Page({
   },
 
   loadChildren() {
-    // TODO: 从云数据库获取已绑定的孩子列表
-    // 暂时使用模拟数据
-    const children = wx.getStorageSync('childrenList') || []
-    this.setData({ children })
+    const openid = app.globalData.openid || wx.getStorageSync('openid')
+
+    if (!openid) {
+      console.log('未登录，无法获取孩子列表')
+      return
+    }
+
+    this.setData({ loading: true })
+
+    wx.cloud.callFunction({
+      name: 'getMyChildren',
+      data: { parentOpenid: openid },
+      success: (res) => {
+        console.log('getMyChildren返回:', res)
+        if (res.result && res.result.success) {
+          this.setData({ children: res.result.children })
+        } else {
+          console.error('获取孩子列表失败:', res.result?.error)
+          wx.showToast({
+            title: res.result?.error || '获取孩子列表失败',
+            icon: 'none'
+          })
+        }
+      },
+      fail: (err) => {
+        console.error('调用getMyChildren失败:', err)
+        wx.showToast({
+          title: '网络错误',
+          icon: 'none'
+        })
+      },
+      complete: () => {
+        this.setData({ loading: false })
+      }
+    })
   },
 
   onAddChild() {
@@ -26,7 +58,9 @@ Page({
   },
 
   onViewChild(e) {
-    const childId = e.currentTarget.dataset.id
-    wx.navigateTo({ url: '/pages/child-detail/child-detail?id=' + childId })
+    const childOpenid = e.currentTarget.dataset.openid
+    wx.navigateTo({
+      url: `/pages/child-detail/child-detail?openid=${childOpenid}`
+    })
   }
 })
