@@ -5,7 +5,7 @@
       <text class="avatar-icon">👦</text>
     </view>
     <view class="child-info">
-      <text class="child-name">{{child.name || '孩子'}}</text>
+      <text class="child-name">{{child.nickName || '孩子'}}</text>
       <text class="child-phone">{{child.phone || ''}}</text>
     </view>
   </view>
@@ -36,7 +36,7 @@
     <text class="section-title">学习时长</text>
     <view class="stats-card">
       <view class="stat-item">
-        <text class="stat-value">{{todayStudyTime}}</text>
+        <text class="stat-value">{{child.todayDurationMinutes || 0}}</text>
         <text class="stat-label">分钟</text>
       </view>
     </view>

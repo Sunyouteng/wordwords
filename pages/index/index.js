@@ -36,7 +36,10 @@ Page({
     uncertainWords: [],
     uncertainIndex: 0,
     // 设置预览
-    previewDailyNew: 0
+    previewDailyNew: 0,
+    // 手机号
+    phone: '',
+    hasPhone: false
   },
 
   onLoad() {
@@ -92,6 +95,7 @@ Page({
 
     this.setData({
       hasPlan,
+      hasPhone: wx.getStorageSync('hasPhone') || false,
       selectedWordbookType,
       selectedWordbookName,
       learnedToday,
@@ -201,8 +205,22 @@ Page({
     this.updatePreview()
   },
 
+  onPhoneInput(e) {
+    this.setData({ phone: e.detail.value })
+  },
+
   onConfirmSetup() {
-    const { selectedWordbookType, selectedWordbookName, selectedDays, previewDailyNew } = this.data
+    const { selectedWordbookType, selectedWordbookName, selectedDays, previewDailyNew, phone, hasPhone } = this.data
+
+    // 验证手机号（首次必须输入）
+    if (!hasPhone && !phone) {
+      wx.showToast({ title: '请输入手机号', icon: 'none' })
+      return
+    }
+    if (phone && !/^1[3-9]\d{9}$/.test(phone)) {
+      wx.showToast({ title: '请输入正确的手机号', icon: 'none' })
+      return
+    }
 
     wx.setStorageSync('hasPlan', true)
     wx.setStorageSync('selectedWordbookType', selectedWordbookType)
@@ -211,6 +229,25 @@ Page({
     wx.setStorageSync('learningPlan', {
       dailyNewWords: previewDailyNew
     })
+    // 保存手机号状态
+    if (phone) {
+      wx.setStorageSync('hasPhone', true)
+      this.setData({ hasPhone: true })
+    }
+
+    // 保存手机号到云端
+    if (phone) {
+      const openid = app.globalData.openid || wx.getStorageSync('openid')
+      wx.cloud.callFunction({
+        name: 'login',
+        data: { openid, phone, updatePhone: true },
+        success: res => {
+        },
+        fail: err => {
+          console.error('手机号保存失败', err)
+        }
+      })
+    }
 
     app.globalData.selectedWordbookType = selectedWordbookType
     app.globalData.selectedWordbookName = selectedWordbookName
@@ -326,6 +363,14 @@ Page({
       content: '确定要退出学习吗？',
       success: (res) => {
         if (res.confirm) {
+          // 退出前保存当前学习时长（如果还没有保存过）
+          const { studyStartTime, totalLearned, streakDays, learnedToday, reviewedToday } = this.data
+          if (studyStartTime && Date.now() - studyStartTime > 5000) { // 至少学习5秒才保存
+            const currentDuration = Math.round((Date.now() - studyStartTime) / 1000)
+            this.saveStudyRecord(currentDuration, 1, 'new')
+            const totalDuration = this.calculateTodayDuration()
+            this.syncLearningStatsToCloud(totalLearned, streakDays, learnedToday, reviewedToday, totalDuration)
+          }
           this.setData({ showWordModal: false })
         }
       }
@@ -334,7 +379,7 @@ Page({
 
   // 太熟了 - 认识这个单词，下次复习间隔加长
   onMarkTooEasy() {
-    const { currentMode, currentWord } = this.data
+    const { currentMode, currentWord, totalLearned } = this.data
 
     if (currentMode === 'review') {
       // 在不确定单词复习模式
@@ -343,11 +388,20 @@ Page({
       // 正常学习模式 - 增量更新统计和总进度
       this.incrementTodayStats(1, 0)
       // 更新 totalLearned 并保存
-      const totalLearned = (wx.getStorageSync('totalLearned') || 0) + 1
-      wx.setStorageSync('totalLearned', totalLearned)
-      this.setData({ totalLearned })
+      const newTotalLearned = totalLearned + 1
+      wx.setStorageSync('totalLearned', newTotalLearned)
+      this.setData({ totalLearned: newTotalLearned })
       // 添加到复习队列
       this.addToReviewQueue(currentWord, 'good')
+      // 计算当前会话时长并同步
+      const currentDuration = this.data.studyStartTime ? Math.round((Date.now() - this.data.studyStartTime) / 1000) : 0
+      const totalDuration = this.calculateTodayDuration() + currentDuration
+      // 保存当前会话到本地
+      this.saveStudyRecord(currentDuration, 1, 'new')
+      // 重置开始时间
+      this.setData({ studyStartTime: Date.now() })
+      // 同步到云端
+      this.syncLearningStatsToCloud(newTotalLearned, this.data.streakDays, this.data.learnedToday, this.data.reviewedToday, totalDuration)
       this.goToNextWord()
     }
   },
@@ -442,6 +496,17 @@ Page({
     } else {
       this.incrementTodayStats(0, 1)
     }
+
+    // 计算当前会话时长并保存
+    const currentDuration = this.data.studyStartTime ? Math.round((Date.now() - this.data.studyStartTime) / 1000) : 0
+    this.saveStudyRecord(currentDuration, 1, currentMode)
+    // 重置开始时间
+    this.setData({ studyStartTime: Date.now() })
+
+    // 同步到云端（使用更新后的值）
+    const { totalLearned, learnedToday, reviewedToday, streakDays } = this.data
+    const totalDuration = this.calculateTodayDuration()
+    this.syncLearningStatsToCloud(totalLearned, streakDays, learnedToday, reviewedToday, totalDuration)
 
     if (nextIndex < wordList.length) {
       const nextWord = wordList[nextIndex]
@@ -551,7 +616,7 @@ Page({
     const studyEndTime = Date.now()
     const duration = Math.round((studyEndTime - studyStartTime) / 1000) // 秒
 
-    let { learnedToday, reviewedToday, totalLearned } = this.data
+    let { learnedToday, reviewedToday, totalLearned, streakDays } = this.data
     if (currentMode === 'new') {
       learnedToday += wordList.length
       totalLearned += wordList.length
@@ -566,8 +631,40 @@ Page({
     this.updateTodayStats(learnedToday, reviewedToday)
     wx.setStorageSync('totalLearned', totalLearned)
 
+    // 同步学习数据到云端（包含学习时长）
+    const totalDuration = this.calculateTodayDuration()
+    this.syncLearningStatsToCloud(totalLearned, streakDays, learnedToday, reviewedToday, totalDuration)
+
     // 显示撒花效果
     this.showCelebration()
+  },
+
+  // 计算今日总学习时长（秒）
+  calculateTodayDuration() {
+    const todayStr = this.getTodayString()
+    const studyRecords = wx.getStorageSync('studyRecords') || []
+    const todayRecords = studyRecords.filter(r => r.date === todayStr)
+    return todayRecords.reduce((sum, r) => sum + (r.duration || 0), 0)
+  },
+
+  // 同步学习数据到云端
+  syncLearningStatsToCloud(totalLearned, streakDays, learnedToday, reviewedToday, duration) {
+    const openid = app.globalData.openid || wx.getStorageSync('openid')
+
+    wx.cloud.callFunction({
+      name: 'saveLearningStats',
+      data: {
+        openid: openid,
+        totalLearned: totalLearned,
+        streakDays: streakDays,
+        todayLearned: learnedToday,
+        todayReviewed: reviewedToday,
+        todayDuration: duration || 0
+      },
+      fail: err => {
+        console.error('学习数据同步失败', err)
+      }
+    })
   },
 
   // 保存学习记录

@@ -16,9 +16,30 @@ Page({
   },
 
   loadChildren() {
-    // 从本地存储获取孩子列表
-    const childrenList = wx.getStorageSync('childrenList') || []
-    this.setData({ children: childrenList })
+    this.setData({ loading: true })
+
+    const parentOpenid = app.globalData.openid || wx.getStorageSync('openid')
+
+    wx.cloud.callFunction({
+      name: 'getMyChildren',
+      data: {
+        parentOpenid: parentOpenid
+      },
+      success: res => {
+        if (res.result && res.result.success) {
+          this.setData({
+            children: res.result.children || [],
+            loading: false
+          })
+        } else {
+          this.setData({ children: [], loading: false })
+        }
+      },
+      fail: err => {
+        console.error('获取孩子列表失败:', err)
+        this.setData({ children: [], loading: false })
+      }
+    })
   },
 
   onAddChild() {
@@ -29,23 +50,6 @@ Page({
     const childId = e.currentTarget.dataset.id
     wx.navigateTo({
       url: `/pages/child-detail/child-detail?id=${childId}`
-    })
-  },
-
-  onRemoveChild(e) {
-    const childId = e.currentTarget.dataset.id
-    wx.showModal({
-      title: '确认移除',
-      content: '确定要移除与该孩子的绑定关系吗？',
-      success: (res) => {
-        if (res.confirm) {
-          const childrenList = wx.getStorageSync('childrenList') || []
-          const newList = childrenList.filter(c => c.id !== childId)
-          wx.setStorageSync('childrenList', newList)
-          this.setData({ children: newList })
-          wx.showToast({ title: '已移除', icon: 'success' })
-        }
-      }
     })
   }
 })

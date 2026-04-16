@@ -15,12 +15,12 @@
   <view class="children-section">
     <text class="section-title">已绑定孩子</text>
     <view wx:if="{{children.length > 0}}" class="children-list">
-      <view class="child-card" wx:for="{{children}}" wx:key="id" bindtap="onViewChild" data-id="{{item.id}}">
+      <view class="child-card" wx:for="{{children}}" wx:key="openid" bindtap="onViewChild" data-id="{{item.openid}}">
         <view class="child-avatar">
           <text class="avatar-icon">👦</text>
         </view>
         <view class="child-info">
-          <text class="child-name">{{item.name}}</text>
+          <text class="child-name">{{item.nickName}}</text>
           <text class="child-phone">{{item.phone}}</text>
         </view>
         <view class="child-stats">

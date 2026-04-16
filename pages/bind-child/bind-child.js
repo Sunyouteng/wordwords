@@ -4,7 +4,8 @@ const app = getApp()
 Page({
   data: {
     phone: '',
-    canBind: false
+    canBind: false,
+    binding: false
   },
 
   onPhoneInput(e) {
@@ -21,32 +22,33 @@ Page({
       return
     }
 
-    // 检查是否已绑定
-    const childrenList = wx.getStorageSync('childrenList') || []
-    const exists = childrenList.some(c => c.phone === phone)
+    if (this.data.binding) return
+    this.setData({ binding: true })
 
-    if (exists) {
-      wx.showToast({ title: '已绑定过该孩子', icon: 'none' })
-      return
-    }
+    const parentOpenid = app.globalData.openid || wx.getStorageSync('openid')
 
-    // 添加孩子（本地存储）
-    const newChild = {
-      id: 'child_' + Date.now(),
-      name: '孩子' + (childrenList.length + 1),
-      phone: phone,
-      todayLearned: 0,
-      todayReviewed: 0,
-      streakDays: 0,
-      totalLearned: 0
-    }
-
-    childrenList.push(newChild)
-    wx.setStorageSync('childrenList', childrenList)
-
-    wx.showToast({ title: '绑定成功', icon: 'success' })
-    setTimeout(() => {
-      wx.navigateBack()
-    }, 1500)
+    wx.cloud.callFunction({
+      name: 'bindChild',
+      data: {
+        parentOpenid: parentOpenid,
+        childPhone: phone
+      },
+      success: res => {
+        if (res.result && res.result.success) {
+          wx.showToast({ title: '绑定成功', icon: 'success' })
+          setTimeout(() => {
+            wx.navigateBack()
+          }, 1500)
+        } else {
+          wx.showToast({ title: res.result?.error || '绑定失败', icon: 'none' })
+          this.setData({ binding: false })
+        }
+      },
+      fail: err => {
+        console.error('绑定失败:', err)
+        wx.showToast({ title: '网络错误，请重试', icon: 'none' })
+        this.setData({ binding: false })
+      }
+    })
   }
 })

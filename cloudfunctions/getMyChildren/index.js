@@ -5,7 +5,6 @@ cloud.init({
   env: 'cloudbase-3gb5gddn8b442129'
 })
 
-// 云函数入口函数
 exports.main = async (event, context) => {
   const { parentOpenid } = event
 
@@ -30,32 +29,43 @@ exports.main = async (event, context) => {
 
     // 2. 获取今天的日期字符串
     const today = new Date()
-    const todayStr = `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
 
-    // 3. 获取每个孩子的今日学习数据
+    // 3. 获取每个孩子的学习数据
     const learningStatsCollection = db.collection('learning_stats')
+    const usersCollection = db.collection('users')
     const result = []
 
     for (const child of children) {
+      // 查询该孩子的用户信息（获取总学习数据和昵称）
+      const userResult = await usersCollection.where({
+        openid: child.childOpenid
+      }).get()
+
+      const userInfo = userResult.data.length > 0 ? userResult.data[0] : {}
+
       // 查询该孩子的今日学习数据
       const statsResult = await learningStatsCollection.where({
         openid: child.childOpenid,
         date: todayStr
       }).get()
 
-      const todayStats = statsResult.data.length > 0 ? statsResult.data[0] : {
-        learnedToday: 0,
-        reviewedToday: 0,
-        streakDays: 0
-      }
+      const todayStats = statsResult.data.length > 0 ? statsResult.data[0] : {}
+
+      // 计算总进度
+      const totalLearned = userInfo.totalLearned || 0
+      const progress = Math.round((totalLearned / 3427) * 100)
 
       result.push({
         openid: child.childOpenid,
-        nickName: child.childNickName || '孩子',
+        nickName: userInfo.nickName || child.childNickName || '孩子',
         phone: child.childPhone || '',
         todayLearned: todayStats.learnedToday || 0,
         todayReviewed: todayStats.reviewedToday || 0,
-        streakDays: todayStats.streakDays || 0,
+        todayDuration: todayStats.duration || 0,
+        streakDays: userInfo.streakDays || 0,
+        totalLearned: totalLearned,
+        progress: progress,
         createdAt: child.createdAt
       })
     }

@@ -156,6 +156,12 @@
       </view>
     </view>
 
+    <!-- 输入手机号（首次必须输入） -->
+    <view class="setup-section" wx:if="{{!hasPhone}}">
+      <text class="setup-label">手机号（用于家长绑定）<text class="required">*</text></text>
+      <input class="phone-input" type="number" maxlength="11" placeholder="请输入手机号" value="{{phone}}" bindinput="onPhoneInput"/>
+    </view>
+
     <!-- 设定完成时间 -->
     <view class="setup-section">
       <text class="setup-label">计划多少天背完？</text>
